@@ -53,15 +53,15 @@
           only secret, and it arrives via MAVEN_GPG_PASSPHRASE - see build/secrets/release.env.
         -->
         <gpg.keyname>677E2B22209DCC677A5A291C0750537642CC507E</gpg.keyname>
-        <springsecurity.version>7.1.3</springsecurity.version>
-        <springframework.version>7.0.11</springframework.version>
-        <spring.boot.version>4.1.3</spring.boot.version>
+        <springsecurity.version>7.2.0</springsecurity.version>
+        <springframework.version>7.1.0</springframework.version>
+        <spring.boot.version>4.2.0</spring.boot.version>
         <log4j.version>2.26.1</log4j.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <logback.version>1.5.38</logback.version>
+        <logback.version>1.6.6</logback.version>
         <aeron.version>1.50.7</aeron.version>
         <agrona.version>2.4.0</agrona.version>
-        <junit-jupiter.version>6.0.3</junit-jupiter.version>
+        <junit-jupiter.version>6.1.3</junit-jupiter.version>
         <!-- Bolt driver for Memgraph; the embedded org.neo4j:neo4j and neo4j-browser
              coordinates were dropped from dependencyManagement (no consumers). -->
         <neo4j.driver.version>5.28.16</neo4j.driver.version>
@@ -72,7 +72,7 @@
           driver agree. Check that again when either moves.
         -->
         <netty.version>4.2.22.Final</netty.version>
-        <reactor-bom.version>2025.0.9</reactor-bom.version>
+        <reactor-bom.version>2026.0.0</reactor-bom.version>
         <jetty.version>12.1.16</jetty.version>
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
         <jakarta.json.version>2.1.3</jakarta.json.version>
@@ -617,8 +617,8 @@
                 <version>1.2.2</version>
             </dependency>
             <!--
-              Must track the version Spring Boot manages (spring-boot-dependencies 4.1.3 declares
-              micrometer 1.17.3) and never fall below what Spring Framework ships with. Pinning
+              Must track the version Spring Boot manages (spring-boot-dependencies 4.2.0 declares
+              micrometer 1.18.0) and never fall below what Spring Framework ships with. Pinning
               older silently breaks @Scheduled: Spring 7's ScheduledMethodRunnable wraps every run
               in a Micrometer Observation, and against an incompatible micrometer the
               ObservationRegistry arrives null -> NPE in Observation.createNotStarted before the
@@ -628,12 +628,12 @@
             <dependency>
                 <groupId>io.micrometer</groupId>
                 <artifactId>micrometer-observation</artifactId>
-                <version>1.17.3</version>
+                <version>1.18.0</version>
             </dependency>
             <dependency>
                 <groupId>io.micrometer</groupId>
                 <artifactId>micrometer-commons</artifactId>
-                <version>1.17.3</version>
+                <version>1.18.0</version>
             </dependency>
             <dependency>
                 <groupId>jakarta.xml.bind</groupId>
