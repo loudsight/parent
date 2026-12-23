@@ -28,6 +28,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <release.arguments />
+        <!-- Whether the -tests.jar is attached, and so installed and deployed. It is built either way. -->
+        <test-jar.attach>true</test-jar.attach>
         <java.version>25</java.version>
         <!--
           Compilation is driven by <release> below; these two exist because maven-pmd-plugin
@@ -995,6 +997,7 @@
                             <configuration>
                                 <!-- Modules without tests otherwise published an empty -tests.jar to Central. -->
                                 <skipIfEmpty>true</skipIfEmpty>
+                                <attach>${test-jar.attach}</attach>
                             </configuration>
                         </execution>
                     </executions>
@@ -1874,6 +1877,8 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                   and a commit that is not the tagged one. No library code reads it.
                 -->
                 <maven.gitcommitid.skip>true</maven.gitcommitid.skip>
+                <!-- No -tests.jar on Central: central-publishing's excludeArtifacts matches artifactId only. -->
+                <test-jar.attach>false</test-jar.attach>
             </properties>
             <build>
                 <plugins>
