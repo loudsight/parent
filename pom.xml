@@ -180,7 +180,7 @@
           packages to it; keeping the two apart is what stops internal service package names
           from shipping inside a public artifact.
         -->
-        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.collection,com.loudsight.meta,com.loudsight.useful.collection,com.loudsight.useful.entity.permission,com.loudsight.useful.entity.tag,com.loudsight.useful.entity.utils,com.loudsight.useful.helper,com.loudsight.useful.service.dispatcher,com.loudsight.useful.service.ping,com.loudsight.utilities.json,com.loudsight.utilities.web</nullaway.oss.unannotated.subpackages>
+        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection,com.loudsight.meta,com.loudsight.useful.collection,com.loudsight.useful.entity.permission,com.loudsight.useful.entity.tag,com.loudsight.useful.entity.utils,com.loudsight.useful.helper,com.loudsight.useful.service.dispatcher,com.loudsight.useful.service.ping,com.loudsight.utilities.json,com.loudsight.utilities.web</nullaway.oss.unannotated.subpackages>
         <nullaway.unannotated.subpackages>${nullaway.oss.unannotated.subpackages}</nullaway.unannotated.subpackages>
         <testcontainers.version>2.0.5</testcontainers.version>
         <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
@@ -285,12 +285,12 @@
                 <version>${loudsight.useful.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.loudsight.meta</groupId>
-                <artifactId>entity-meta-processor</artifactId>
+                <groupId>com.loudsight.introspection</groupId>
+                <artifactId>introspection-processor</artifactId>
                 <version>${loudsight.meta.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.loudsight.meta</groupId>
+                <groupId>com.loudsight.introspection</groupId>
                 <artifactId>codemap-processor</artifactId>
                 <version>${loudsight.meta.version}</version>
             </dependency>
@@ -725,7 +725,7 @@
                         <release>${java.version}</release>
                         <!--
                           error_prone_core and nullaway are the baseline processor path for every
-                          module. entity-meta-processor is appended to them, not substituted for
+                          module. introspection-processor is appended to them, not substituted for
                           them, by the entity-meta-processing profile below - see the
                           combine.children note there.
 
@@ -737,7 +737,7 @@
                           Setting annotationProcessorPaths at all suppresses javac's classpath
                           processor discovery. That is already this build's behaviour for every
                           module the profile applies to, and nothing outside it relies on
-                          discovery: the only processor in the tree is entity-meta-processor.
+                          discovery: the only processor in the tree is introspection-processor.
                         -->
                         <annotationProcessorPaths>
                             <path>
@@ -1556,7 +1556,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
               putting it on the shared path would run all of them via discovery in the MAIN
               compile of every marked module.
             - selecting it with -processor in the main compile would instead bypass
-              discovery entirely and silently stop entity-meta-processor from running -
+              discovery entirely and silently stop introspection-processor from running -
               every currently-markable module generates *Meta classes.
 
           Both problems disappear in a dedicated execution: annotationProcessorPaths is
@@ -1729,22 +1729,22 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
             <dependencies>
                 <!--
                   Not used at compile time. It is here so IntelliJ's Maven importer creates a JPS
-                  module-dependency edge to entity-meta-processor, and transitively to
-                  entity-meta-generator-lib and helper. All three sit on the IDE's annotation
+                  module-dependency edge to introspection-processor, and transitively to
+                  introspection-runtime and helper. All three sit on the IDE's annotation
                   processor path as module OUTPUT DIRECTORIES (.idea/compiler.xml), and without that
                   edge JPS has no build order between them and their consumers - Build > Rebuild
                   empties every output dir, compiles in parallel, and a consumer loses the race with
 
                       java.util.ServiceConfigurationError: javax.annotation.processing.Processor:
-                      Provider com.loudsight.meta.processors.IntrospectAnnotationProcessor not found
+                      Provider com.loudsight.introspection.processor.processors.IntrospectAnnotationProcessor not found
 
                   javac never discovers this copy: annotationProcessorPaths below sets -processorpath,
                   which suppresses classpath processor discovery. Version comes from
                   dependencyManagement. Maven was never affected either way.
                 -->
                 <dependency>
-                    <groupId>com.loudsight.meta</groupId>
-                    <artifactId>entity-meta-processor</artifactId>
+                    <groupId>com.loudsight.introspection</groupId>
+                    <artifactId>introspection-processor</artifactId>
                     <scope>provided</scope>
                 </dependency>
             </dependencies>
@@ -1765,8 +1765,8 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                                 -->
                                 <annotationProcessorPaths combine.children="append">
                                     <path>
-                                        <groupId>com.loudsight.meta</groupId>
-                                        <artifactId>entity-meta-processor</artifactId>
+                                        <groupId>com.loudsight.introspection</groupId>
+                                        <artifactId>introspection-processor</artifactId>
                                         <version>${loudsight.meta.version}</version>
                                     </path>
                                 </annotationProcessorPaths>
@@ -1783,7 +1783,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           `.no-codemap` file next to its pom.xml.
 
           Flipped from opt-in (<exists>.codemap-enabled</exists>) to opt-out on 2026-09-17 after
-          three pilot modules (automation-agent, entity-meta-generator-lib, notes-store) proved
+          three pilot modules (automation-agent, introspection-runtime, notes-store) proved
           clean: no interaction with error-prone/nullaway/PMD/SpotBugs/forbidden-apis, and the
           committed kb/architecture/codemap output matched expectations. The old
           `.codemap-enabled` markers are gone - they are inert under this activation.
@@ -1794,9 +1794,9 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           (otherwise it would depend on its own not-yet-built jar). parent and entity-meta-generator
           carry it too, for the same hygiene reason they carry .no-entity-meta: they are
           pom-packaged aggregators with no sources to process, so the dependency would be inert.
-          entity-meta-generator-lib, entity-meta-processor, entity-meta-processor-tests, and
+          introspection-runtime, introspection-processor, introspection-processor-tests, and
           useful/helper do NOT carry .no-codemap - they opted out of entity-meta-processing for a
-          cycle that is specific to depending on entity-meta-processor, which does not apply here.
+          cycle that is specific to depending on introspection-processor, which does not apply here.
         -->
         <profile>
             <id>codemap-processing</id>
@@ -1807,11 +1807,11 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
             </activation>
 
             <dependencies>
-                <!-- Same IntelliJ JPS build-order rationale as entity-meta-processor's dependency
+                <!-- Same IntelliJ JPS build-order rationale as introspection-processor's dependency
                      edge above: without it, Build > Rebuild can race codemap-processor's own
                      compile against a consumer module and fail with a ServiceConfigurationError. -->
                 <dependency>
-                    <groupId>com.loudsight.meta</groupId>
+                    <groupId>com.loudsight.introspection</groupId>
                     <artifactId>codemap-processor</artifactId>
                     <scope>provided</scope>
                 </dependency>
@@ -1826,7 +1826,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                             <configuration>
                                 <annotationProcessorPaths combine.children="append">
                                     <path>
-                                        <groupId>com.loudsight.meta</groupId>
+                                        <groupId>com.loudsight.introspection</groupId>
                                         <artifactId>codemap-processor</artifactId>
                                         <version>${loudsight.meta.version}</version>
                                     </path>

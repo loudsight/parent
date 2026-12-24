@@ -6,7 +6,7 @@
 
     <!--
       Exclude generated entity-meta classes by source path. These are emitted by
-      entity-meta-processor into target/generated-sources/annotations and
+      introspection-processor into target/generated-sources/annotations and
       target/generated-test-sources/test-annotations. The pattern matches both.
 
       Excluded by source path rather than filename so the four hand-written classes in
@@ -29,7 +29,7 @@
     </Match>
 
     <!--
-      Test-fixture @Introspect entities live in a `.fixtures` package (com.loudsight.meta.fixtures.*
+      Test-fixture @Introspect entities live in a `.fixtures` package (com.loudsight.introspection.fixtures.* and com.loudsight.meta.fixtures.*
       for the entity-meta and simple-pojo fixture sets). They exist only to be unremarkable mutable
       JavaBeans for the processor / persistence layer to read; defensive-copy, equals/hashCode and
       "rough approximation of PI" advice do not apply to a fixture whose shape is dictated by what
