@@ -6,11 +6,11 @@
 
     <!--
       Exclude generated entity-meta classes by source path. These are emitted by
-      introspection-processor into target/generated-sources/annotations and
+      prereflect-processor into target/generated-sources/annotations and
       target/generated-test-sources/test-annotations. The pattern matches both.
 
       Excluded by source path rather than filename so the four hand-written classes in
-      entity-meta-generator itself (Meta, Schema, DefaultMeta, GeneratedMeta) are not swept up.
+      prereflect itself (Meta, Schema, DefaultMeta, GeneratedMeta) are not swept up.
       This is the same rationale documented in parent/pom.xml for the PMD filename excludes.
     -->
     <Match>
