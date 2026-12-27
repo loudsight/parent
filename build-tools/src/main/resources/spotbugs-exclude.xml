@@ -41,33 +41,12 @@
     </Match>
 
     <!--
-      auto-agent is an operator-driven build/deploy CLI. It is never network- or request-
-      facing: every input is the operator's own shell, Maven's own output, or repo-committed
-      deployment config under deployment/config/**. Two detector classes are structural
-      false positives in that context and are scoped to its packages:
-        - EI_EXPOSE_REP2 on a graph visitor's visit(DirectedGraph, VisitorContext): the visitor
-          pattern receives and holds its traversal context by design; there is nothing to copy.
-        - IMPROPER_UNICODE: every site is X.equalsIgnoreCase("jar"/"zip"/"http"/module-name) on
-          ASCII build identifiers from Maven or repo config, never user text.
-    -->
-    <Match>
-        <Package name="~com\.loudsight\.automation\.graph\.visitors(\..*)?"/>
-        <Method name="visit"/>
-        <Bug pattern="EI_EXPOSE_REP2"/>
-    </Match>
-    <Match>
-        <Package name="~com\.loudsight\.automation(\..*)?"/>
-        <Bug pattern="IMPROPER_UNICODE"/>
-    </Match>
-
-    <!--
       ============================================================================
       Architectural-opinion detectors excluded wholesale, with measured counts.
       Same rationale as the PMD rule exclusions in loudsight-*.xml: these fire on
       correct, idiomatic code and enforcing them would mean hundreds of low-value
-      edits with real regression risk. Decision recorded in
-      kb/plans/static-analysis-best-in-class-4c1a09.md, Step 5c.
-      Re-survey with scripts/analysis-sweep-inventory.sh if these need revisiting.
+      edits with real regression risk.
+      Re-survey with -Pinventory if these need revisiting.
       ============================================================================
     -->
 
@@ -124,7 +103,7 @@
       Style / hygiene / structural detectors that are noise in test code and carry no
       defect-prevention value there, while the real ones (null-deref, resource leak, injection,
       crypto) still run against tests. Covers: redundant null-checks; absolute pathnames (test
-      resource roots, /tmp, the /opt/deployments layout an integration test asserts against);
+      resource roots, /tmp, a deployment layout an integration test asserts against);
       cross-test-class method-name similarity; `new Random()` used once for seeded synthetic
       data; a test subclass widening a method's visibility to exercise it; a cast whose type the
       test just asserted or constructed; a spy/recording double storing what it was handed or
@@ -142,7 +121,7 @@
     <!--
       EI_EXPOSE_REP2 in a constructor (~93 findings, 2026-09-09). Storing a constructor
       argument into a field is how both dependency injection and immutable-object composition
-      work: `new NotesEndpoint(notesService, templateEngine, ...)`, `new AeronDispatcher(aeron,
+      work: `new SomeEndpoint(service, templateEngine, ...)`, `new SomeDispatcher(transport,
       registry, executor, ...)`. There is nothing to defensively copy - the argument is a
       collaborator, not owned data. The genuine aliasing hazard REP2 exists for - a caller
       mutating your internals after handing them over - is still enforced on setters, and
@@ -173,59 +152,18 @@
     </Match>
 
     <!--
-      Transport DTOs live in a `.dto` package (com.loudsight.persistence.client.dto,
-      ...server.query.dto, com.loudsight.app.notes.api.dto, com.loudsight.app.ledger.api.dto, ...).
+      Transport DTOs live in a `.dto` package.
       They are @Introspect wire messages: constructed empty or via a canonical constructor and
       populated field-by-field by the deserializer, then read back the same way - the same
       bean-hydration rationale as the persistence entity model. EI_EXPOSE_REP on getters and
       EI_EXPOSE_REP2 on setters are inherent to that shape, and DE_MIGHT_IGNORE on
       EntityQuery.setTypeName is expected (a typeName that does not resolve to a local Class is
       normal on the class-free server side). Persisted @Id entities and hard-coded FQCN labels
-      (e.g. authentication Session) deliberately stay in .entity and are NOT moved here.
+      deliberately stay in .entity and are NOT moved here.
     -->
     <Match>
         <Package name="~com\.loudsight\..*\.dto(\..*)?"/>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,DE_MIGHT_IGNORE"/>
-    </Match>
-
-    <!--
-      SubjectReferencingFixtureEntity is a persistence-lib test fixture @Introspect bean.
-    -->
-    <Match>
-        <Class name="~com\.loudsight\.persistence\.server\.SubjectReferencingFixtureEntity"/>
-        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
-    </Match>
-
-    <!--
-      Connection is a persisted @Introspect entity (@Id id, INVITER/INVITEE relationship edges).
-      Its inviter/invitee fields are com.loudsight.useful.entity Subject instances, already
-      accepted as shared mutable beans the persistence layer hydrates in place (see the
-      useful.entity block above). It is a persisted @Id entity with hard-coded relationship
-      names, so it is deliberately NOT moved to a .dto package; the record's implicit accessors
-      cannot carry a @SuppressFBWarnings, hence a filter entry.
-    -->
-    <Match>
-        <Class name="com.loudsight.connections.Connection"/>
-        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
-    </Match>
-
-    <!--
-      CypherQueryUtils.generateMergeQueryForEntity (and its lambda): the format strings are
-      text-block literals whose .stripIndent() only normalises indentation - no interpolation.
-      The %s arguments are Cypher fragments composed from schema metadata (labels, alias names,
-      property-key lists) and values already routed through quoteIfString, never raw request
-      input. The literal \n breaks are deliberate Cypher formatting, not platform line separators.
-      Scoped to this one method rather than the class, since CypherQueryUtils is the injection
-      surface and every other format call in it must stay checked. A method-level
-      @SuppressFBWarnings cannot cover the lambda's synthetic method, hence a filter entry.
-    -->
-    <Match>
-        <Class name="com.loudsight.persistence.server.query.CypherQueryUtils"/>
-        <Or>
-            <Method name="generateMergeQueryForEntity"/>
-            <Method name="~lambda\$generateMergeQueryForEntity\$.*"/>
-        </Or>
-        <Bug pattern="FORMAT_STRING_MANIPULATION,VA_FORMAT_STRING_USES_NEWLINE"/>
     </Match>
 
 </FindBugsFilter>

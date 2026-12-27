@@ -38,11 +38,9 @@
         <exclude name="AvoidFieldNameMatchingMethodName"/>
 
         <!--
-          DoNotTerminateVM, 13 findings. Every one is a System.exit in an auto-agent CLI command -
-          DeployCommand, RollbackCommand, StatusCommand and MavenDependencyTreeCommand - where
-          setting the process exit code is the required behaviour and the thing callers like
-          deploy-run.sh branch on. The rule exists for code running inside a container that must not
-          kill its host JVM; nothing here does.
+          DoNotTerminateVM. A CLI command's System.exit is the required way to set the process
+          exit code that callers branch on. The rule exists for code running inside a container
+          that must not kill its host JVM.
         -->
         <exclude name="DoNotTerminateVM"/>
     </rule>

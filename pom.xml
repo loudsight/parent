@@ -39,9 +39,8 @@
         -->
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-        <root.assembly.descriptor>${project.build.directory}/shared-resources/assembly/tar.gz.xml</root.assembly.descriptor>
-        <!-- Build-tree root. internal-parent overrides this per-OS for the monorepo; the
-             default keeps ${WORK_ROOT} resolvable for anyone building against this parent. -->
+        <!-- Build-tree root. A child parent may override this per OS; the default keeps
+             ${WORK_ROOT} resolvable for anyone building against this parent. -->
         <WORK_ROOT>${user.home}/dev</WORK_ROOT>
         <loudsight.useful.version>0.2.1-SNAPSHOT</loudsight.useful.version>
         <loudsight.meta.version>0.2.1-SNAPSHOT</loudsight.meta.version>
@@ -172,7 +171,7 @@
           Seeded 2026-09-16 from a tree-wide survey (-Pinventory, clean test-compile,
           -Xep:NullAway:WARN): 1011 findings across 79 of 151 source-bearing packages,
           collapsed to this minimal prefix cover. Cleanup order follows the real Maven build
-          order - see kb/plans/nullaway-opt-out-scoping-and-build-order-sequencing.md.
+          order.
         -->
         <!--
           Baseline list, covering only packages published from this parent (useful/* and
@@ -782,7 +781,7 @@
                             <!--
                               javac is forked (fork=true above) so these reach its JVM: Error Prone
                               needs the javac internals exported/opened on JDK 16+. They used to live
-                              only in the superproject's .mvn/jvm.config (and myEnv.sh's MAVEN_OPTS),
+                              only in a build tree's .mvn/jvm.config (and MAVEN_OPTS),
                               so a standalone clone - or any project inheriting the published parent -
                               failed with IllegalAccessError. The POM is the only place that travels
                               with the published parent.
@@ -895,11 +894,10 @@
                           fixture into target/generated-test-sources/test-annotations, and generated
                           Meta classes are near-identical by construction, so CPD reports them as
                           duplicates of each other. That failed the build in modules nobody had
-                          touched and blocked every deploy, since deploy-run.sh builds the auto-agent
-                          before the pipeline runs.
+                          touched.
 
                           Matched by FILE NAME, not by directory, because the alternatives do not
-                          work - all verified against webapps/admin-crud-service:
+                          work - all verified against a module with annotation-processed tests:
                             - cpdExcludeRoots pointed at either the test source root or the
                               generated-test-sources/test-annotations root: no effect.
                             - an execution-level includeTests=false on cpd-check: no effect, because
@@ -1157,24 +1155,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                                 <outputDirectory>${project.build.directory}/libs</outputDirectory>
                             </configuration>
                         </execution>
-                        <execution>
-                            <id>unpack-shared-resources</id>
-                            <phase>generate-resources</phase>
-                            <goals><goal>unpack</goal></goals>
-                            <configuration>
-                                <outputDirectory>${project.build.directory}/shared-resources/</outputDirectory>
-                                <overWriteReleases>false</overWriteReleases>
-                                <overWriteSnapshots>false</overWriteSnapshots>
-                                <overWriteIfNewer>true</overWriteIfNewer>
-                                <artifactItems>
-                                    <artifactItem>
-                                        <groupId>com.loudsight</groupId>
-                                        <artifactId>shared-resources</artifactId>
-                                        <version>0.0.1-SNAPSHOT</version>
-                                    </artifactItem>
-                                </artifactItems>
-                            </configuration>
-                        </execution>                    </executions>
+                    </executions>
                 </plugin>
                 <plugin>
                     <artifactId>maven-scm-plugin</artifactId>
@@ -1282,11 +1263,6 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>3.8.0</version>
-                    <configuration>
-                        <descriptors>
-                            <descriptor>${root.assembly.descriptor}</descriptor>
-                        </descriptors>
-                    </configuration>
                     <executions>
                         <execution>
                             <phase>package</phase>
@@ -1476,8 +1452,8 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
               before the later phases have said anything.
 
           Usage: mvn -Pinventory clean test-compile pmd:check
-          Per-module and in parallel across the tree, because the auto-agent's build-order visitor
-          stops at the first failing module and so cannot survey. See `syn analysis-sweep-inventory`.
+          Run it per module and in parallel across a tree: a build that stops at the first failing
+          module cannot survey.
         -->
         <profile>
             <id>inventory</id>
@@ -1501,9 +1477,9 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           drift from the real configuration:
 
             - custom-build's gmavenplus "Execute docker" script, which runs `docker build`
-              AND `docker push` at pre-integration-test in the 7 deployments/* modules that
-              have a build.sh. custom-build activates on that file's presence and so cannot
-              be switched off by another profile; skipScriptExecution is the supported lever.
+              AND `docker push` at pre-integration-test in modules that activate it. A
+              custom-build profile activates on a file's presence and so cannot be switched off
+              by another profile; skipScriptExecution is the supported lever.
             - maven-assembly-plugin's fat-jar `single`, via assembly.skipAssembly.
 
           Tests deliberately still run: this profile does NOT set skipTests, so
@@ -1535,8 +1511,8 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           nullness proof that NullAway deliberately is not (Step 8b). Non-default: a module
           opts in with an empty `.deep-nullness` marker file next to its pom.xml, the same
           file-activation mechanism custom-build uses for `build.sh` (and the opposite
-          polarity to `.no-entity-meta`). Intended scope: persistence-lib and the
-          dispatcher/transport modules, where a soundness proof pays for a second analysis
+          polarity to `.no-entity-meta`). Intended scope: persistence and
+          transport modules, where a soundness proof pays for a second analysis
           pass. `mvn -Pdeep-nullness` forces it on anywhere.
 
           To SURVEY a module rather than gate it, add -Dmaven.compiler.failOnError=false:
@@ -1785,7 +1761,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           Flipped from opt-in (<exists>.codemap-enabled</exists>) to opt-out on 2026-09-17 after
           three pilot modules (automation-agent, introspection-runtime, notes-store) proved
           clean: no interaction with error-prone/nullaway/PMD/SpotBugs/forbidden-apis, and the
-          committed kb/architecture/codemap output matched expectations. The old
+          committed code-map output matched expectations. The old
           `.codemap-enabled` markers are gone - they are inert under this activation.
 
           Unlike entity-meta-processing, codemap-processor has no dependency of its own (only
