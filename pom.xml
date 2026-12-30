@@ -179,7 +179,7 @@
           packages to it; keeping the two apart is what stops internal service package names
           from shipping inside a public artifact.
         -->
-        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection,com.loudsight.meta,com.loudsight.useful.service.dispatcher,com.loudsight.useful.service.ping,com.loudsight.utilities.json,com.loudsight.utilities.web</nullaway.oss.unannotated.subpackages>
+        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection</nullaway.oss.unannotated.subpackages>
         <nullaway.unannotated.subpackages>${nullaway.oss.unannotated.subpackages}</nullaway.unannotated.subpackages>
         <testcontainers.version>2.0.5</testcontainers.version>
         <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
