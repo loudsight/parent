@@ -179,7 +179,7 @@
           packages to it; keeping the two apart is what stops internal service package names
           from shipping inside a public artifact.
         -->
-        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection,com.loudsight.meta,com.loudsight.useful.collection,com.loudsight.useful.entity.permission,com.loudsight.useful.entity.tag,com.loudsight.useful.entity.utils,com.loudsight.useful.helper,com.loudsight.useful.service.dispatcher,com.loudsight.useful.service.ping,com.loudsight.utilities.json,com.loudsight.utilities.web</nullaway.oss.unannotated.subpackages>
+        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection,com.loudsight.meta,com.loudsight.useful.service.dispatcher,com.loudsight.useful.service.ping,com.loudsight.utilities.json,com.loudsight.utilities.web</nullaway.oss.unannotated.subpackages>
         <nullaway.unannotated.subpackages>${nullaway.oss.unannotated.subpackages}</nullaway.unannotated.subpackages>
         <testcontainers.version>2.0.5</testcontainers.version>
         <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
@@ -838,6 +838,16 @@
                         <generateGitPropertiesFile>true</generateGitPropertiesFile>
                         <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
                         <commitIdGenerationMode>full</commitIdGenerationMode>
+                        <!--
+                          Both settings are needed to name the HEAD of a linked git worktree. Left
+                          to find the repository itself, the plugin rewrites .git/worktrees/<name>
+                          to the main clone's .git and reports the main clone's HEAD, with JGit and
+                          with native git alike. An existing directory given here is not rewritten,
+                          and native git runs in its parent - the trailing "/." makes that the
+                          module directory, from which git finds the right tree. Needs git on PATH.
+                        -->
+                        <useNativeGit>true</useNativeGit>
+                        <dotGitDirectory>${project.basedir}/.</dotGitDirectory>
                         <skip>${skip.git.info}</skip>
                     </configuration>
                 </plugin>
