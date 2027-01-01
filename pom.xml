@@ -1496,12 +1496,12 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           Tests deliberately still run: this profile does NOT set skipTests, so
           `-Panalysis-only verify` stays an honest build rather than something that reports
           success while having run nothing. (Note `verify` still invokes failsafe, so
-          modules whose ITs need a live stack - integration-tests - need that stack.)
+          modules whose ITs need a live stack need that stack.)
 
           For a fast findings-only pass, invoke the goals directly instead. This never
           enters package or pre-integration-test, so it cannot trigger Docker or assembly by
           construction rather than by remembering a flag, and it runs no tests without
-          needing skipTests - the same pattern `syn analysis-sweep-inventory` already uses:
+          needing skipTests:
 
               mvn -Panalysis-only clean test-compile \
                   pmd:check pmd:cpd-check spotbugs:check \
@@ -1770,7 +1770,7 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
           `.no-codemap` file next to its pom.xml.
 
           Flipped from opt-in (<exists>.codemap-enabled</exists>) to opt-out on 2026-09-17 after
-          three pilot modules (automation-agent, prereflect-runtime, notes-store) proved
+          three pilot modules proved
           clean: no interaction with error-prone/nullaway/PMD/SpotBugs/forbidden-apis, and the
           committed code-map output matched expectations. The old
           `.codemap-enabled` markers are gone - they are inert under this activation.
