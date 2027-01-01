@@ -145,8 +145,9 @@
           end state: never leave UnannotatedSubPackages in nullaway.args with an empty value
           (NullAway splits on commas, "" becomes an empty prefix, and the empty alternative in
           the generated regex matches every package - the check silently turns off tree-wide),
-          and never re-add an entry without re-running the survey. When the last entry comes
-          off, delete the flag and this property together.
+          and never re-add an entry without re-running the survey. The published list below is
+          now clean, but it cannot be empty while a child parent appends to it (and the flag
+          reads it), so it holds one placeholder that names no package.
 
           JSpecifyMode=true turns on generics-aware nullness. JDK 25 reads type-use annotations
           from bytecode (JDK >= 22), so NullAway's compatibility assertion passes without
@@ -179,7 +180,7 @@
           packages to it; keeping the two apart is what stops internal service package names
           from shipping inside a public artifact.
         -->
-        <nullaway.oss.unannotated.subpackages>com.loudsight.codemap,com.loudsight.introspection</nullaway.oss.unannotated.subpackages>
+        <nullaway.oss.unannotated.subpackages>com.loudsight.no_unannotated_package</nullaway.oss.unannotated.subpackages>
         <nullaway.unannotated.subpackages>${nullaway.oss.unannotated.subpackages}</nullaway.unannotated.subpackages>
         <testcontainers.version>2.0.5</testcontainers.version>
         <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
