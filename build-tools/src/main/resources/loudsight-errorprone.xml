@@ -43,5 +43,12 @@
           that must not kill its host JVM.
         -->
         <exclude name="DoNotTerminateVM"/>
+
+        <!--
+          AvoidCatchingGenericException, which newer PMD moved here from the design category. Reason:
+          see the exclusion of the same name in loudsight-design.xml, which versions that still
+          define the rule there need. Those versions warn that they cannot exclude it here.
+        -->
+        <exclude name="AvoidCatchingGenericException"/>
     </rule>
 </ruleset>
