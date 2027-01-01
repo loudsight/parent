@@ -1648,6 +1648,27 @@ java.io.OutputStreamWriter#<init>(java.io.OutputStream)
                                     </compilerArgs>
                                 </configuration>
                             </execution>
+                            <!--
+                              The compile goal always makes its outputDirectory the project's
+                              artifact file, so the pass above leaves the reactor resolving this
+                              module to the empty target/deep-nullness, and `mvn test-compile`
+                              fails in every downstream module. This execution compiles nothing
+                              (no source matches) and leaves the goal to point the artifact back
+                              at target/classes. It must stay declared after the pass above.
+                            -->
+                            <execution>
+                                <id>deep-nullness-restore-artifact</id>
+                                <phase>process-classes</phase>
+                                <goals>
+                                    <goal>compile</goal>
+                                </goals>
+                                <configuration>
+                                    <includes>
+                                        <include>no-sources-to-compile</include>
+                                    </includes>
+                                    <useIncrementalCompilation>false</useIncrementalCompilation>
+                                </configuration>
+                            </execution>
                             <execution>
                                 <id>deep-nullness-test</id>
                                 <phase>process-test-classes</phase>
